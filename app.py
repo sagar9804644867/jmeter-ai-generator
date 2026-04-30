@@ -321,15 +321,19 @@ def generate_jmx(config, correlations):
             ext_type = corr["extractor_type"]
 
             if ext_type == "JSON":
+                # RegexExtractor used for JSON — works in ALL JMeter versions, no plugin needed
+                key = vn.replace("customerN", "customerNo")
+                json_regex = f'"{key}"\\s*:\\s*"?([^,"\\\\}}]+)"?'
                 extractors_xml += f'''
-          <!-- ✅ JSON Extractor: ${{{vn}}} [{scope}] chains to: {", ".join(corr["chain_targets"][:3])} -->
-          <JSONPathExtractor guiclass="JSONPathExtractorGui" testclass="JSONPathExtractor" testname="JSON Extract - {vn}" enabled="true">
-            <stringProp name="JSONPathExtractor.referenceName">{vn}</stringProp>
-            <stringProp name="JSONPathExtractor.jsonPathExprs">{corr["json_path"]}</stringProp>
-            <stringProp name="JSONPathExtractor.defaultValues">NOT_FOUND_{vn.upper()}</stringProp>
-            <stringProp name="JSONPathExtractor.match_no">-1</stringProp>
-            <stringProp name="JSONPathExtractor.compute_concat">false</stringProp>
-          </JSONPathExtractor>
+          <!-- RegEx Extract JSON: ${{{vn}}} [{scope}] chains to: {", ".join(corr["chain_targets"][:3])} -->
+          <RegexExtractor guiclass="RegexExtractorGui" testclass="RegexExtractor" testname="JSON-RegEx - {vn}" enabled="true">
+            <stringProp name="RegexExtractor.referenceName">{vn}</stringProp>
+            <stringProp name="RegexExtractor.regex">{json_regex}</stringProp>
+            <stringProp name="RegexExtractor.template">$1$</stringProp>
+            <stringProp name="RegexExtractor.default">NOT_FOUND_{vn.upper()}</stringProp>
+            <stringProp name="RegexExtractor.match_no">1</stringProp>
+            <stringProp name="RegexExtractor.useHeaders">false</stringProp>
+          </RegexExtractor>
           <hashTree/>'''
 
             elif ext_type == "REGEX":
