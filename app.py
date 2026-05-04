@@ -2,6 +2,11 @@ import streamlit as st
 import json
 import re
 from datetime import datetime
+try:
+    from graphql_introspection import introspect_graphql
+    INTROSPECTION_AVAILABLE = True
+except ImportError:
+    INTROSPECTION_AVAILABLE = False
 
 st.set_page_config(page_title="JMeter AI Script Generator", page_icon="🔧", layout="wide", initial_sidebar_state="expanded")
 
@@ -588,7 +593,7 @@ st.markdown("# 🔧 JMeter AI Script Generator v3.0")
 st.markdown("**Full Correlation Engine** — JSON · RegEx · XPath · Boundary · CSRF · JSR223 PreProcessor · Loop Controller · GraphQL")
 st.markdown("---")
 
-tab1, tab2, tab3, tab4 = st.tabs(["⚙️ Configuration", "📋 Endpoints + Responses", "🔗 Correlation Map", "📄 Swagger Import"])
+tab1, tab2, tab3, tab4, tab5 = st.tabs(["⚙️ Configuration", "📋 Endpoints + Responses", "🔗 Correlation Map", "📄 Swagger Import", "🔮 GraphQL Auto-Import"])
 
 with tab1:
     st.markdown('<p class="section-header">🌐 Target Application</p>', unsafe_allow_html=True)
@@ -801,3 +806,6 @@ if generate_clicked:
 
 st.markdown("---")
 st.caption("Built by **Sagar Chaudhary** | Performance Engineering Lead @ PwC India | [Portfolio](https://sagar-portfolio-new.vercel.app) | [LinkedIn](https://linkedin.com/in/sagar-chaudhary-024254130)")
+
+
+# ── GraphQL Introspection Engine ──────────────────────────────
